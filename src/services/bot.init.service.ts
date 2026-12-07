@@ -54,6 +54,9 @@ const COLLATERAL_CLASS_VAULT = 2;
 /** 10_000 BIPS = 100 % */
 const MAX_BIPS = 10_000;
 
+/** Maximum value supported by DECIMAL(10,2). */
+const MAX_COLLATERAL_RATIO = 99_999_999.99;
+
 @Injectable()
 export class BotService implements OnModuleInit {
     /** Maps fasset name → IIAssetManager contract instance */
@@ -457,8 +460,8 @@ export class BotService implements OnModuleInit {
 
                     const poolTokenAddress = await (pool as ICollateralPool).poolToken();
                     const poolToken = ICollateralPoolToken__factory.connect(poolTokenAddress, provider);
-                    const poolcr = Number(info.poolCollateralRatioBIPS) / MAX_BIPS;
-                    const vaultcr = Number(info.vaultCollateralRatioBIPS) / MAX_BIPS;
+                    const poolcr = Math.min(Number(info.poolCollateralRatioBIPS) / MAX_BIPS, MAX_COLLATERAL_RATIO);
+                    const vaultcr = Math.min(Number(info.vaultCollateralRatioBIPS) / MAX_BIPS, MAX_COLLATERAL_RATIO);
                     const poolExitCR = Number(info.poolExitCollateralRatioBIPS) / MAX_BIPS;
                     const feeShare = Number(info.poolFeeShareBIPS) / MAX_BIPS;
                     const mintFee = Number(info.feeBIPS) / MAX_BIPS;
@@ -676,8 +679,8 @@ export class BotService implements OnModuleInit {
                     const [mintCount, numLiquidations, redeemRate, vaultCollateralType, name, urlIcon, tos, desc] = agentsToUpdateAdditionalInfos[i];
                     agent.description = desc;
                     const pool = ICollateralPool__factory.connect(agent.poolAddress, provider);
-                    const poolcr = Number(info.poolCollateralRatioBIPS) / MAX_BIPS;
-                    const vaultcr = Number(info.vaultCollateralRatioBIPS) / MAX_BIPS;
+                    const poolcr = Math.min(Number(info.poolCollateralRatioBIPS) / MAX_BIPS, MAX_COLLATERAL_RATIO);
+                    const vaultcr = Math.min(Number(info.vaultCollateralRatioBIPS) / MAX_BIPS, MAX_COLLATERAL_RATIO);
                     const poolExitCR = Number(info.poolExitCollateralRatioBIPS) / MAX_BIPS;
                     const totalPoolCollateral = formatFixedBigInt(info.totalPoolCollateralNATWei, 18, { decimals: 3, groupDigits: true, groupSeparator: "," });
                     const vaultCollateral = formatFixedBigInt(info.totalVaultCollateralWei, agent.vaultCollateralTokenDecimals, {
